@@ -8,15 +8,15 @@ const REACT_APP_API_URL = process.env.REACT_APP_API_URL;
 
 export default function Auth(props) {
 
-	const [agent, setAgent] = useState({});
+	const [user, setUser] = useState({});
 	const [loginMode, setLoginMode] = useState('login');
 	const [hasLoaded, setHasLoaded] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
 
-	const handleAgentChange = (k,v) => {
-		const newA = {...agent};
+	const handleUserChange = (k,v) => {
+		const newA = {...user};
 		newA[k] = v;
-		setAgent(newA);
+		setUser(newA);
 	};
 
 	const resetPw = () => {
@@ -26,7 +26,7 @@ export default function Auth(props) {
 			headers: {
 				'Content-Type': 'application/json',
 			},
-			body: JSON.stringify(agent),
+			body: JSON.stringify(user),
 		};
 		fetch(`${REACT_APP_API_URL}api/auth/pw-reset`, init)
 			.then(res=>{
@@ -48,7 +48,7 @@ export default function Auth(props) {
 			headers: {
 				'Content-Type': 'application/json',
 			},
-			body: JSON.stringify(agent),
+			body: JSON.stringify(user),
 		};
 		fetch(`${REACT_APP_API_URL}api/auth/login`, init)
 			.then(res=>{
@@ -60,7 +60,7 @@ export default function Auth(props) {
 				const authToken = typeof r.authToken === 'string' ? r.authToken : null ;
 				if(authToken){
 					localStorage.setItem('authToken', authToken);
-					localStorage.setItem('id_agent', r.id_agent);
+					localStorage.setItem('id_user', r.id_user);
 					setLoginMode('done')
 				} else {
 					console.error('no auth token returned');
@@ -92,9 +92,9 @@ useEffect(()=> {
 				const newAuthToken = typeof r.authToken === 'string' ? r.authToken : null ;
 				if(newAuthToken){
 					localStorage.setItem('authToken', newAuthToken);
-					localStorage.setItem('id_agent', r.id_agent);
-					const newA = {...agent, agent_password: null};
-					setAgent(newA);
+					localStorage.setItem('id_user', r.id_user);
+					const newA = {...user, user_password: null};
+					setUser(newA);
 					setLoginMode('done');
 				} else {
 					console.error('no authToken returned');
@@ -105,7 +105,7 @@ useEffect(()=> {
 				console.error(err);
 			});
 		}
-	}, [hasLoaded, agent]);
+	}, [hasLoaded, user]);
 
 	const loading = isLoading ? <Loading/> : null
 
@@ -137,8 +137,8 @@ useEffect(()=> {
 					<label className='label3'>
 						Email
 						<input className='input3'
-							value={agent.agent_email || ''}
-							onChange={e=>handleAgentChange('agent_email', e.target.value)}/>
+							value={user.user_email || ''}
+							onChange={e=>handleUserChange('user_email', e.target.value)}/>
 					</label>
 					<p>&nbsp;</p>
 					<p>&nbsp;</p>
@@ -177,14 +177,14 @@ useEffect(()=> {
 				<label className='label3'>
 					Email
 					<input className='input3'
-						value={agent.agent_email || ''}
-						onChange={e=>handleAgentChange('agent_email', e.target.value)}/>
+						value={user.user_email || ''}
+						onChange={e=>handleUserChange('user_email', e.target.value)}/>
 				</label>
 				<label className='label3'>
 					Password
 					<input className='input3'
-						value={agent.agent_password || ''}
-						onChange={e=>handleAgentChange('agent_password', e.target.value)}/>
+						value={user.user_password || ''}
+						onChange={e=>handleUserChange('user_password', e.target.value)}/>
 				</label>
 				<p>&nbsp;</p>
 				<p>&nbsp;</p>
