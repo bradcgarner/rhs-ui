@@ -1,5 +1,5 @@
 import { colorsHash } from "./0-colors";
-import { Copy, Edit, Plus, X } from "./icons";
+import { Copy, Edit, Plus, Trash } from "./0-icons";
 
 export default function TaskActions(props){
 
@@ -16,7 +16,7 @@ export default function TaskActions(props){
 			<Edit />
 		</div>
 		<div className='task-icon' onClick={()=>deleteTask(i)} style={{color:colorsHash.bad4}}>
-			<X />
+			<Trash />
 		</div>
 		<div className='task-icon'onClick={()=>newTask(i)}>
 			<Plus />

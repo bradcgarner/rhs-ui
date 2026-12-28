@@ -1,6 +1,5 @@
 import {useState, useEffect} from 'react';
-import { calcScreenType } from 'browser-helpers';
-import Tasks from './3-tasks';
+import Tasks from './2-tasks';
 import Loading from './1-loading';
 import { convertArrayToObject, immutableArrayInsert } from 'conjunction-junction/build/objects';
 
@@ -8,11 +7,9 @@ const REACT_APP_API_URL = process.env.REACT_APP_API_URL;
 
 function App() {
 
-	const screenType = calcScreenType().type;
-
 	// @@@@@@@@@@@ STATE @@@@@@@@@@@
 
-	const [id_user] = useState(parseInt(localStorage.id_user, 10)); // update based on login
+	// const [id_user] = useState(parseInt(localStorage.id_user, 10)); // update based on login
 
 	const [hasLoaded, setHasLoaded] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
@@ -21,6 +18,7 @@ function App() {
 	const [optionsHash, setOptionsHash] = useState({});
 	const [areasHash, setAreasHash] = useState({});
 	const [datesHash, setDatesHash] = useState({});
+	const [weeksHash, setWeeksHash] = useState({});
 	const [jobsHash, setJobsHash] = useState({});
 	const [schedPrefsHash, setSchedPrefsHash] = useState({});
 	const [tradesHash, setTradesHash] = useState({});
@@ -46,6 +44,10 @@ function App() {
 		const newTradesHash   = convertArrayToObject(trades, 'id_trade');
 		const newStatusesHash = convertArrayToObject(statuses, 'id_task_status');
 
+		const newWeeksHash = c.weeksHash || {};
+
+		const weeksKeys = Object.keys(newWeeksHash).sort();
+
 		const newOptionsHash = {
 			areas:      areas.map(     (a,i)=><option key={i} value={a.id_area}>{a.area_name}</option>),
 			dates:      dates.map(     (a,i)=><option key={i} value={a.id_date}>{a.date_label}</option>),
@@ -55,8 +57,23 @@ function App() {
 			trades:     trades.map(    (a,i)=><option key={i} value={a.id_trade}>{a.trade_name}</option>),
 		};
 
+		newOptionsHash.weeks = weeksKeys.map((a,i)=>{
+			const theWeek = newWeeksHash[a] || {};
+			const dateIndices = Array.isArray(theWeek) ? theWeek : [];
+			const firstDate = newDatesHash[`${dateIndices[0]}`] || {};
+			const firstDateLabel = firstDate.date_label || '?';
+			const theLabel = `${a} (${firstDateLabel})`;
+			return <option key={i} value={a}>{theLabel}</option>
+		});
+
+		newOptionsHash.prior = [
+			<option key={0} value={1}>SHOW PRIOR</option>,
+			<option key={1} value={2}>HIDE PRIOR</option>,
+		];
+
 		newOptionsHash.areas.unshift(<option key='x' value={-1}>SELECT AN AREA</option>)
 		newOptionsHash.dates.unshift(<option key='x' value={-1}>SELECT A DATE</option>)
+		newOptionsHash.weeks.unshift(<option key='x' value={-1}>SELECT A WEEK</option>)
 		newOptionsHash.jobs.unshift(<option key='x' value={-1}>SELECT A JOB</option>)
 		newOptionsHash.schedPrefs.unshift(<option key='x' value={-1}>SELECT A PREFERENCE</option>)
 		newOptionsHash.statuses.unshift(<option key='x' value={-1}>SELECT A STATUS</option>)
@@ -66,6 +83,7 @@ function App() {
 		setTasks(newTasks);
 		setAreasHash(newAreasHash);
 		setDatesHash(newDatesHash);
+		setWeeksHash(newWeeksHash);
 		setJobsHash(newJobsHash);
 		setSchedPrefsHash(newSchedPrefsHash);
 		setTradesHash(newTradesHash);

@@ -135,11 +135,22 @@ select {
 	border-radius: 5px;
 	align-items: center;
 	justify-content: center;
+	position:relative;
 }
 
 .modal-contents {
 	flex-direction: column;
 	justify-content: space-between;
+}
+
+.close-x {
+	color: red;
+	position:absolute;
+	top: 0;
+	right: 0;
+	height: 25px;
+	width: 25px;
+	cursor: pointer;
 }
 
 .task-label {
@@ -180,5 +191,9 @@ select {
 }
 
 .schedule-container {
+	flex-direction: column;
+}
+
+.menu-container {
 	flex-direction: column;
 }

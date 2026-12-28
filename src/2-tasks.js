@@ -1,7 +1,8 @@
-import {useState, useEffect} from 'react';
+import {useState} from 'react';
 import TaskActions from './3-tasks-actions';
 import { colorsHash } from './0-colors';
 import TaskDialog from './3-task-dialog';
+import TaskMenu from './3-task-menu';
 
 export default function Tasks(props) {
 	const {
@@ -28,7 +29,7 @@ export default function Tasks(props) {
 
 	const [taskOpen, setTaskOpen] = useState(null);
 
-	const closeTask = i => {
+	const closeTask = () => {
 		setTaskOpen(null);
 	};
 
@@ -75,6 +76,9 @@ export default function Tasks(props) {
 	};
 
 	return <div className='schedule-container'>
+		<TaskMenu 
+			optionsHash={optionsHash}
+		/>
 		<div className='tasks-header'>
 			<p className='task-counter'>Edited: <span style={{color: editCount === 0 ? 'inherit' : 'red'}}>{editCount}</span></p>
 			<p className='task-counter'>Deleted: <span style={{color: archiveCount === 0 ? 'inherit' : 'red'}}>{archiveCount}</span></p>
@@ -119,13 +123,14 @@ export default function Tasks(props) {
 								<td>{t.task_desc}</td>
 								<td>{theStatus}</td>
 								<td>{t.task_notes}</td>
-								<td><TaskActions
-											i={i}
-											editTask={editTask}
-											deleteTask={deleteTask}
-											newTask={_newTask}
-											copyTask={_copyTask}
-										/>
+								<td>
+									<TaskActions
+										i={i}
+										editTask={editTask}
+										deleteTask={deleteTask}
+										newTask={_newTask}
+										copyTask={_copyTask}
+									/>
 								</td>
 							</tr>
 						})
@@ -139,9 +144,9 @@ export default function Tasks(props) {
 				optionsHash={optionsHash}
 				t={tasks[taskOpen] || {}}
 				i={taskOpen}
+				closeTask={closeTask}
 				saveTask={_saveTask}
 			/> : null 
 		}
-		
 	</div>
 }

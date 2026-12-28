@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { colorsHash } from "./0-colors";
-import { correctInputType } from "conjunction-junction/build/primitives";
+import {  } from "./0-colors";
+import { correctInputType } from "conjunction-junction";
+import { X } from "./0-icons";
 
 export default function TaskDialog(props){
 
@@ -9,6 +10,7 @@ export default function TaskDialog(props){
 		t,
 		i,
 		saveTask,
+		closeTask,
 	} = props;
 
 	const [newTask, setNewTask] = useState(t);
@@ -107,7 +109,9 @@ export default function TaskDialog(props){
 				</div>
 
 			</div>
-
+			<div className='close-x' onClick={()=>closeTask()}>
+				<X />
+			</div>
 		</div>
 	</div>
 }
