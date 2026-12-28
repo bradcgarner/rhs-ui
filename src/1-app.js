@@ -1,8 +1,8 @@
 import {useState, useEffect} from 'react';
 import { calcScreenType } from 'browser-helpers';
-import App2 from './2-app';
+import Tasks from './3-tasks';
 import Loading from './1-loading';
-import { convertArrayToObject } from 'conjunction-junction/build/objects';
+import { convertArrayToObject, immutableArrayInsert } from 'conjunction-junction/build/objects';
 
 const REACT_APP_API_URL = process.env.REACT_APP_API_URL;
 
@@ -16,6 +16,7 @@ function App() {
 
 	const [hasLoaded, setHasLoaded] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
+	const [mode, _setMode] = useState('tasks');
 
 	const [optionsHash, setOptionsHash] = useState({});
 	const [areasHash, setAreasHash] = useState({});
@@ -25,6 +26,8 @@ function App() {
 	const [tradesHash, setTradesHash] = useState({});
 	const [statusesHash, setStatusesHash] = useState({});
 	const [tasks, setTasks] = useState([]);
+	const [editCount, setEditCount] = useState(0);
+	const [archiveCount, setArchiveCount] = useState(0);
 
 	const formatData = c => {
 		
@@ -48,9 +51,16 @@ function App() {
 			dates:      dates.map(     (a,i)=><option key={i} value={a.id_date}>{a.date_label}</option>),
 			jobs:       jobs.map(      (a,i)=><option key={i} value={a.id_job}>{a.job_name}</option>),
 			schedPrefs: schedPrefs.map((a,i)=><option key={i} value={a.id_sched_pref}>{a.sched_pref_name}</option>),
-			statuses:   statuses.map(  (a,i)=><option key={i} value={a.id_status}>{a.task_status}</option>),
+			statuses:   statuses.map(  (a,i)=><option key={i} value={a.id_task_status}>{a.task_status}</option>),
 			trades:     trades.map(    (a,i)=><option key={i} value={a.id_trade}>{a.trade_name}</option>),
 		};
+
+		newOptionsHash.areas.unshift(<option key='x' value={-1}>SELECT AN AREA</option>)
+		newOptionsHash.dates.unshift(<option key='x' value={-1}>SELECT A DATE</option>)
+		newOptionsHash.jobs.unshift(<option key='x' value={-1}>SELECT A JOB</option>)
+		newOptionsHash.schedPrefs.unshift(<option key='x' value={-1}>SELECT A PREFERENCE</option>)
+		newOptionsHash.statuses.unshift(<option key='x' value={-1}>SELECT A STATUS</option>)
+		newOptionsHash.trades.unshift(<option key='x' value={-1}>SELECT A TRADE</option>)
 
 		setOptionsHash(newOptionsHash);
 		setTasks(newTasks);
@@ -85,21 +95,66 @@ function App() {
 	// eslint-disable-next-line
 	}, [hasLoaded]);
 
+	// @@@@@@@@@@@ RUN APP @@@@@@@@@@@
+
+	const saveTask = (t, i) => {
+		const newTasks = JSON.parse(JSON.stringify(tasks));
+		newTasks[i] = t;
+		setTasks(newTasks);
+		let newEditCount = 0;
+		let newArchiveCount = 0;
+		newTasks.forEach(t=>{
+			if(t.edited){newEditCount++}
+			if(t.archive){newArchiveCount++}
+		});
+		setEditCount(newEditCount);
+		setArchiveCount(newArchiveCount);
+	};
+
+	const newTask = (t, i) => {
+		const theNewTask = {
+			id_date: t.id_date || null,
+			id_job: t.id_job || null,
+			id_task_status: 2,
+			edited: true,
+		};
+		const newTasks = JSON.parse(JSON.stringify(tasks));
+		const newTasks2 = immutableArrayInsert(i,newTasks,theNewTask,false);
+		setTasks(newTasks2);
+	};
+
+	const copyTask = (t, i) => {
+		const theNewTask = JSON.parse(JSON.stringify(t));
+		theNewTask.edited = true;
+		const newTasks = JSON.parse(JSON.stringify(tasks));
+		const newTasks2 = immutableArrayInsert(i,newTasks,theNewTask,false);
+		setTasks(newTasks2);
+	};
+
 	// @@@@@@@@@@@ RENDER @@@@@@@@@@@
 
   return hasLoaded ?
     <div className='g0'>
-			<App2
-				setIsLoading={setIsLoading}
-				optionsHash={optionsHash}
-				areasHash={areasHash}
-				datesHash={datesHash}
-				jobsHash={jobsHash}
-				schedPrefsHash={schedPrefsHash}
-				tradesHash={tradesHash}
-				statusesHash={statusesHash}
-				tasks={tasks}
-			/>
+			{
+				mode === 'menu' ?
+				<p>Menu</p>:
+				mode === 'tasks' ?
+				<Tasks
+					optionsHash={optionsHash}
+					areasHash={areasHash}
+					datesHash={datesHash}
+					jobsHash={jobsHash}
+					tradesHash={tradesHash}
+					statusesHash={statusesHash}
+					tasks={tasks}
+					editCount={editCount}
+					archiveCount={archiveCount}
+					saveTask={saveTask}
+					newTask={newTask}
+					copyTask={copyTask}
+				/>:
+				<h1>Nothing To Load</h1>
+			}
 			{
 				isLoading ? <Loading/> : null
 			}
