@@ -2,11 +2,13 @@ import { useState } from "react";
 import {  } from "./0-colors";
 import { correctInputType } from "conjunction-junction";
 import { X } from "./0-icons";
+import { leadingZero } from "conjunction-junction/build/date-time";
 
 export default function TaskDialog(props){
 
 	const {
 		optionsHash,
+		datesHash,
 		t,
 		i,
 		saveTask,
@@ -34,9 +36,13 @@ export default function TaskDialog(props){
 		const updatedTask = JSON.parse(JSON.stringify(newTask));
 		updatedTask[k] = formattedValue;
 		updatedTask.edited = true;
+		const t = updatedTask;
+		const d = datesHash[`${t.id_date}`] || {};
+		updatedTask.task_sort = `${d.date_y}-${leadingZero(d.date_m)}-${leadingZero(d.date_d)}-${leadingZero(t.id_job,3)}-${leadingZero(t.id_trade,3)}-${leadingZero(t.id_area)}`;
 		setNewTask(updatedTask);
-		console.log({v,k,formattedValue,updatedTask})
-	};				
+	};		
+	
+	const areaOptions = optionsHash.areas && Array.isArray(optionsHash.areas[`${t.id_job}`]) ? optionsHash.areas[`${t.id_job}`] : [];
 
 	return <div className='modal-screen'>
 		<div className='modal-background'>
@@ -75,7 +81,7 @@ export default function TaskDialog(props){
 					<select className='task-select'
 						value={newTask.id_area || ''}
 						onChange={e=>updateTask(e.target.value, 'id_area')}>
-							{optionsHash.areas}
+							{areaOptions}
 					</select>
 				</label>
 
@@ -103,6 +109,8 @@ export default function TaskDialog(props){
 						onChange={e=>updateTask(e.target.value, 'task_notes')}
 					/>
 				</label>
+
+				<p>{newTask.task_sort}</p>
 
 				<div onClick={()=>saveTask(newTask, i)} className='main-button'>
 					<p className='main-button-text'>SAVE</p>

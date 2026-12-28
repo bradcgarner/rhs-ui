@@ -9,6 +9,7 @@ export default function Tasks(props) {
 		optionsHash,
 		areasHash,
 		datesHash,
+		weeksHash,
 		jobsHash,
 		tradesHash,
 		statusesHash,
@@ -23,7 +24,6 @@ export default function Tasks(props) {
 	const [rowHighlighted, setRowHighlighted] = useState(null);
 
 	const highlightRow = i => {
-		console.log(i)
 		setRowHighlighted(i);
 	};
 
@@ -75,9 +75,53 @@ export default function Tasks(props) {
 		saveTask(t, i);
 	};
 
+	const [taskFilter, setTaskFilter] = useState({
+		key: 'week',
+		week: '2027-01',
+		done: 2, // 1 = done, 2+ not done
+		id_date: 33,
+		id_job: 1,
+		id_area: 22,
+		id_trade: 7,
+	});
+
+	const getAreaAllThisJob = () => {
+		if(taskFilter.key !== 'id_area'){
+			return 0;
+		}
+		const areaHashThisJob = areasHash[`${taskFilter.id_job}`] || {};
+		let areaAllThisJob = 0;
+		for(let id_area in areaHashThisJob){
+			const thisArea = areaHashThisJob[`${id_area}`] || {} ;
+			if(thisArea.area_name === 'All'){
+				areaAllThisJob = thisArea.id_area;
+			}
+		}
+		return areaAllThisJob;
+	};
+
+	const areaAllThisJob = getAreaAllThisJob();
+
+	const getDatesThisWeek = () => {
+		if(taskFilter.key !== 'week'){
+			return {};
+		}
+		const datesThisWeek = Array.isArray(weeksHash[`${taskFilter.week}`]) ? weeksHash[`${taskFilter.week}`] : [];
+		const datesHashThisWeek = {};
+		datesThisWeek.forEach(id_date=>{
+			datesHashThisWeek[`${id_date}`] = true;
+		});
+		return datesHashThisWeek;
+	};
+
+	const datesHashThisWeek = getDatesThisWeek();
+
 	return <div className='schedule-container'>
 		<TaskMenu 
 			optionsHash={optionsHash}
+			areasHash={areasHash}
+			taskFilter={taskFilter}
+			setTaskFilter={setTaskFilter}
 		/>
 		<div className='tasks-header'>
 			<p className='task-counter'>Edited: <span style={{color: editCount === 0 ? 'inherit' : 'red'}}>{editCount}</span></p>
@@ -100,10 +144,34 @@ export default function Tasks(props) {
 				<tbody>
 					{
 						tasks.map((t,i)=>{
+
+							const showDone = t.id_task_status >= taskFilter.done;
+							if(!showDone){
+								return null;
+							}
+							const areaShowKey = 
+								taskFilter.id_area === areaAllThisJob && t.id_job   === taskFilter.id_job ? true : // All is selected (limit to job)
+								t.id_area === areaAllThisJob ? true : // Selected area is All
+								t.id_area === taskFilter.id_area ? true :  // This area is selected
+								false ;
+
+							const showKey =
+								taskFilter.key === 'id_date'  && t.id_date  === taskFilter.id_date  ? true :
+								taskFilter.key === 'id_job'   && t.id_job   === taskFilter.id_job   ? true :
+								taskFilter.key === 'id_trade' && t.id_trade === taskFilter.id_trade ? true :
+								taskFilter.key === 'id_area'  && areaShowKey  ? true :
+								taskFilter.key === 'week'     && datesHashThisWeek[`${t.id_date}`] ? true :
+								false ;
+
+							if(!showKey){
+								return null;
+							}
 							const theDate = datesHash[`${t.id_date}`] ? datesHash[`${t.id_date}`].date_label : '?'
 							const theTrade = tradesHash[`${t.id_trade}`] ? tradesHash[`${t.id_trade}`].trade_name : '?'
 							const theJob = jobsHash[`${t.id_job}`] ? jobsHash[`${t.id_job}`].job_name : '?'
-							const theArea = areasHash[`${t.id_area}`] ? areasHash[`${t.id_area}`].area_name : '?'
+							const areaHashThisJob = areasHash[`${t.id_job}`] || {};
+							const thisArea = areaHashThisJob[`${t.id_area}`] || {};
+							const theArea = thisArea.area_name || '?';
 							const theStatus = statusesHash[`${t.id_task_status}`] ? statusesHash[`${t.id_task_status}`].task_status : '?'
 							const rowStyle = {color:colorsHash.dark};
 							if(rowHighlighted === i){
@@ -142,6 +210,7 @@ export default function Tasks(props) {
 			tasks[taskOpen] ?
 			<TaskDialog 
 				optionsHash={optionsHash}
+				datesHash={datesHash}
 				t={tasks[taskOpen] || {}}
 				i={taskOpen}
 				closeTask={closeTask}

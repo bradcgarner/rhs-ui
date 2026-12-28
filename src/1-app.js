@@ -29,7 +29,6 @@ function App() {
 
 	const formatData = c => {
 		
-		const areas     = Array.isArray(c.areas)     ? c.areas : [];
 		const dates     = Array.isArray(c.dates)     ? c.dates : [];
 		const jobs      = Array.isArray(c.jobs)      ? c.jobs : [];
 		const schedPrefs= Array.isArray(c.schedPrefs)? c.schedPrefs : [];
@@ -37,19 +36,18 @@ function App() {
 		const newTasks  = Array.isArray(c.tasks)     ? c.tasks : [];
 		const trades    = Array.isArray(c.trades)    ? c.trades : [];
 
-		const newAreasHash    = convertArrayToObject(areas, 'id_area');
 		const newDatesHash    = convertArrayToObject(dates, 'id_date');
 		const newJobsHash     = convertArrayToObject(jobs, 'id_job');
 		const newSchedPrefsHash=convertArrayToObject(schedPrefs, 'id_sched_pref');
 		const newTradesHash   = convertArrayToObject(trades, 'id_trade');
 		const newStatusesHash = convertArrayToObject(statuses, 'id_task_status');
 
+		const newAreasHash = c.areasHash || {};
 		const newWeeksHash = c.weeksHash || {};
 
 		const weeksKeys = Object.keys(newWeeksHash).sort();
 
 		const newOptionsHash = {
-			areas:      areas.map(     (a,i)=><option key={i} value={a.id_area}>{a.area_name}</option>),
 			dates:      dates.map(     (a,i)=><option key={i} value={a.id_date}>{a.date_label}</option>),
 			jobs:       jobs.map(      (a,i)=><option key={i} value={a.id_job}>{a.job_name}</option>),
 			schedPrefs: schedPrefs.map((a,i)=><option key={i} value={a.id_sched_pref}>{a.sched_pref_name}</option>),
@@ -66,12 +64,22 @@ function App() {
 			return <option key={i} value={a}>{theLabel}</option>
 		});
 
-		newOptionsHash.prior = [
-			<option key={0} value={1}>SHOW PRIOR</option>,
-			<option key={1} value={2}>HIDE PRIOR</option>,
+		newOptionsHash.areas = {};
+		for(let id_job in newAreasHash){
+			const areasThisJob = newAreasHash[`${id_job}`] || {} ;
+			newOptionsHash.areas[`${id_job}`] = [];
+			for(let id_area in areasThisJob){
+				const thisArea = areasThisJob[`${id_area}`] || {} ;
+				newOptionsHash.areas[`${id_job}`].push(<option key={thisArea.id_area} value={thisArea.id_area}>{thisArea.area_name}</option>);
+			}
+			newOptionsHash.areas[`${id_job}`].unshift(<option key='x' value={-1}>SELECT AN AREA</option>)
+		}
+
+		newOptionsHash.done = [
+			<option key={0} value={1}>SHOW DONE</option>, // done status is 1
+			<option key={1} value={2}>HIDE DONE</option>, // not done is 2 and higher
 		];
 
-		newOptionsHash.areas.unshift(<option key='x' value={-1}>SELECT AN AREA</option>)
 		newOptionsHash.dates.unshift(<option key='x' value={-1}>SELECT A DATE</option>)
 		newOptionsHash.weeks.unshift(<option key='x' value={-1}>SELECT A WEEK</option>)
 		newOptionsHash.jobs.unshift(<option key='x' value={-1}>SELECT A JOB</option>)
@@ -161,6 +169,7 @@ function App() {
 					optionsHash={optionsHash}
 					areasHash={areasHash}
 					datesHash={datesHash}
+					weeksHash={weeksHash}
 					jobsHash={jobsHash}
 					tradesHash={tradesHash}
 					statusesHash={statusesHash}
