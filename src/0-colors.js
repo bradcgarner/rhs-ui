@@ -24,7 +24,7 @@ export const colorsHash = {
 	lt_gray: '#f0f4f4',
 	lt_tan:  '#F8F8F4',
 	lt_pink: '#fff3f6',
-	gray:    '#cccccc',
+	gray:    '#dddddd',
 };
 
 const _colorsHashFull = {};

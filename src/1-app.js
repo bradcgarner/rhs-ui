@@ -76,8 +76,8 @@ function App() {
 		}
 
 		newOptionsHash.done = [
-			<option key={0} value={1}>SHOW DONE</option>, // done status is 1
-			<option key={1} value={2}>HIDE DONE</option>, // not done is 2 and higher
+			<option key={0} value={1}>SHOW COMPLETED</option>, // done status is 1
+			<option key={1} value={2}>SHOW CURRENT ONLY</option>, // not done is 2 and higher
 		];
 
 		newOptionsHash.dates.unshift(<option key='x' value={-1}>SELECT A DATE</option>)
@@ -157,6 +157,10 @@ function App() {
 		setTasks(newTasks2);
 	};
 
+	const saveAllTasks = () => {
+		console.log('save all tasks');
+	};
+
 	// @@@@@@@@@@@ RENDER @@@@@@@@@@@
 
   return hasLoaded ?
@@ -179,6 +183,7 @@ function App() {
 					saveTask={saveTask}
 					newTask={newTask}
 					copyTask={copyTask}
+					saveAllTasks={saveAllTasks}
 				/>:
 				<h1>Nothing To Load</h1>
 			}

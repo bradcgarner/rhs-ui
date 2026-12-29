@@ -110,7 +110,7 @@ export default function TaskDialog(props){
 					/>
 				</label>
 
-				<p>{newTask.task_sort}</p>
+				{/* <p>{newTask.task_sort}</p> */}
 
 				<div onClick={()=>saveTask(newTask, i)} className='main-button'>
 					<p className='main-button-text'>SAVE</p>

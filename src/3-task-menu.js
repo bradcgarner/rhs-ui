@@ -8,6 +8,9 @@ export default function TaskMenu(props){
 		areasHash,
 		setTaskFilter,
 		taskFilter,
+		editCount,
+		archiveCount,
+		saveAllTasks,
 	} = props;
 
 	const inputFormatOptions = {
@@ -40,17 +43,30 @@ export default function TaskMenu(props){
 		setTaskFilter(newTaskFilter);
 	};
 
-	const styleWeek= taskFilter.key === 'week' ? {color: colorsHash.dark} : {color: colorsHash.good3};
-	const styleDate= taskFilter.key === 'id_date' ? {color: colorsHash.dark} : {color: colorsHash.good3};
-  const styleJob= taskFilter.key === 'id_job' ? {color: colorsHash.dark} : {color: colorsHash.good3};
-	const styleArea= taskFilter.key === 'id_area' ? {color: colorsHash.dark} : {color: colorsHash.good3};
-	const styleTrade= taskFilter.key === 'id_trade' ? {color: colorsHash.dark} : {color: colorsHash.good3};
+	const styleBold = {color: colorsHash.dark};
+	const styleWeak = {color: colorsHash.good3};
+	const styleHidden = {color: 'white'};
+
+	const styleWeek = taskFilter.key === 'week' ? styleBold : styleWeak;
+	const styleDate = taskFilter.key === 'id_date' ? styleBold : styleWeak;
+  const styleJob  = taskFilter.key === 'id_job' ? styleBold : styleWeak;
+	const styleArea = taskFilter.key === 'id_area' ? styleBold : styleWeak;
+	const styleTrade= taskFilter.key === 'id_trade' ? styleBold : styleWeak;
+
+	const styleWeek2 = taskFilter.key === 'week' ? styleBold : styleHidden;
+	const styleDate2 = taskFilter.key === 'id_date' ? styleBold : styleHidden;
+  const styleJob2  = taskFilter.key === 'id_job' ? styleBold : styleHidden;
+	const styleArea2 = taskFilter.key === 'id_area' ? styleBold : styleHidden;
+	const styleTrade2= taskFilter.key === 'id_trade' ? styleBold : styleHidden;
+
+	const styleEdit = editCount === 0 ? styleBold : {color: colorsHash.bad4};
+	const styleArchive = archiveCount === 0 ? styleBold : {color: colorsHash.bad4};
 
 	const areaOptions = optionsHash.areas && Array.isArray(optionsHash.areas[`${taskFilter.id_job}`]) ? optionsHash.areas[`${taskFilter.id_job}`] : [];
-	
+
 	return <div className='menu-container'>
 			
-		<label className='task-label' style={{color: colorsHash.dark}}>
+		<label className='task-label' style={styleBold}>
 			Status
 			<select className='task-select'
 				value={taskFilter.done || ''}
@@ -66,7 +82,7 @@ export default function TaskMenu(props){
 			Week
 			<select className='task-select'
 				value={taskFilter.week || ''}
-				style={styleWeek}
+				style={styleWeek2}
 				onChange={e=>updateTaskFilter(e.target.value, 'week')}>
 					{optionsHash.weeks}
 			</select>
@@ -78,7 +94,7 @@ export default function TaskMenu(props){
 			Date
 			<select className='task-select'
 				value={taskFilter.id_date || ''}
-				style={styleDate}
+				style={styleDate2}
 				onChange={e=>updateTaskFilter(e.target.value, 'id_date')}>
 					{optionsHash.dates}
 			</select>
@@ -90,7 +106,7 @@ export default function TaskMenu(props){
 			Trade
 			<select className='task-select'
 				value={taskFilter.id_trade || ''}
-				style={styleTrade}
+				style={styleTrade2}
 				onChange={e=>updateTaskFilter(e.target.value, 'id_trade')}>
 					{optionsHash.trades}
 			</select>
@@ -102,23 +118,48 @@ export default function TaskMenu(props){
 			Job
 			<select className='task-select'
 				value={taskFilter.id_job || ''}
-				style={styleJob}
+				style={styleJob2}
 				onChange={e=>updateTaskFilter(e.target.value, 'id_job')}>
 					{optionsHash.jobs}
 			</select>
 		</label>
 
+		{
+			taskFilter.key === 'id_job' || taskFilter.key === 'id_area' ?
+				<label className='task-label' 
+					onClick={()=>updateTaskFilter(null, 'id_area')} 
+					style={styleArea}>
+					Job / Area
+					<select className='task-select'
+						value={taskFilter.id_area || ''}
+						style={styleArea2}
+						onChange={e=>updateTaskFilter(e.target.value, 'id_area')}>
+							{areaOptions}
+					</select>
+				</label> : null 
+			}
+
 		<label className='task-label' 
-			onClick={()=>updateTaskFilter(null, 'id_area')} 
-			style={styleArea}>
-			Job / Area
-			<select className='task-select'
-				value={taskFilter.id_area || ''}
-				style={styleArea}
-				onChange={e=>updateTaskFilter(e.target.value, 'id_area')}>
-					{areaOptions}
-			</select>
+			style={styleEdit}>
+			Edited
+			<input className='task-select'
+				value={editCount || 0}
+				style={styleEdit}
+				readOnly/>
 		</label>
+
+		<label className='task-label' 
+			style={styleArchive}>
+			Deleted
+			<input className='task-select'
+				value={archiveCount || 0}
+				style={styleArchive}
+				readOnly/>
+		</label>
+
+		<div onClick={()=>saveAllTasks()} className='main-button'>
+			<p className='main-button-text'>SAVE</p>
+		</div>
 
 	</div>
 }
